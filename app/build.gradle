@@ -1,0 +1,96 @@
+plugins {
+    id 'com.android.application'
+}
+
+/** Reads an optional UTF-8 properties file from the project folder (never part of the published source). */
+Properties loadProps(String name) {
+    def props = new Properties()
+    def file = rootProject.file(name)
+    if (file.isFile()) file.withReader('UTF-8') { props.load(it) }
+    return props
+}
+
+/** Expands a leading "~/" to the home folder of the build machine. */
+String homePath(String path) {
+    return (path.startsWith('~/') || path.startsWith('~\\')) ? System.getProperty('user.home') + path.substring(1) : path
+}
+
+// Signing data of the GitHub edition (optional; without it the release APK stays unsigned).
+def githubSigning = loadProps('github-signing.properties')
+def hasGithubSigning = githubSigning.getProperty('storeFile') != null
+
+android {
+    namespace 'app.sdocx'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '2.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions 'edition'
+    productFlavors {
+        github {
+            dimension 'edition'
+            applicationId 'app.sdocx'
+            resValue 'string', 'app_name', 'SDocx'
+            buildConfigField 'String', 'DEFAULT_LANGUAGE', '"en"'
+            buildConfigField 'boolean', 'FIRST_RUN_LANGUAGE_PICKER', 'true'
+        }
+    }
+
+    signingConfigs {
+        if (hasGithubSigning) {
+            github {
+                storeFile rootProject.file(homePath(githubSigning.getProperty('storeFile')))
+                storePassword githubSigning.getProperty('storePassword')
+                keyAlias githubSigning.getProperty('keyAlias')
+                keyPassword githubSigning.getProperty('keyPassword')
+            }
+        }
+    }
+
+    if (hasGithubSigning) {
+        productFlavors.github.signingConfig signingConfigs.github
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            vcsInfo {
+                include false
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                maxHeapSize = '2g'
+            }
+        }
+    }
+
+    lint {
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFF3F4FA</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="stroke">#FFE2E4F0</color>
+    <color name="on_surface">#FF1B1C2A</color>
+    <color name="muted">#FF62657A</color>
+    <color name="primary">#FF4338CA</color>
+    <color name="primary_soft">#FFE6E4FB</color>
+    <color name="accent">#FF06B6D4</color>
+    <color name="amber">#FFFFB020</color>
+    <color name="success">#FF16A34A</color>
+    <color name="error">#FFDC2626</color>
+    <color name="track">#FFE6E7F2</color>
+    <color name="error_soft">#FFFDE8E8</color>
+</resources>
